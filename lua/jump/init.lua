@@ -4,9 +4,11 @@ local api = vim.api
 local M = {}
 local NS = api.nvim_create_namespace('jump')
 local CR = api.nvim_replace_termcodes('<Cr>', true, true, true)
+local NL = api.nvim_replace_termcodes('<Nl>', true, true, true)
 local BS = api.nvim_replace_termcodes('<Bs>', true, true, true)
 local CTRL_H = api.nvim_replace_termcodes('<C-h>', true, true, true)
 local ESC = api.nvim_replace_termcodes('<Esc>', true, true, true)
+local ALT_ESC = '\x80\xfc' .. CTRL_H
 local LABELS = {}
 local CONFIG = {
   -- The labels that may be used, in order of their preference.
@@ -84,9 +86,9 @@ function M.start()
     local char = fn.getcharstr(-1)
     local jump_to = active[char]
 
-    if char == ESC then
+    if char == ESC or char:match('^' .. ALT_ESC .. '.') ~= nil then
       break
-    elseif char == CR then
+    elseif char == CR or char == NL then
       for _, char in ipairs(LABELS) do
         jump_to = active[char]
 
